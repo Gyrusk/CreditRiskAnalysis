@@ -1,0 +1,6 @@
+pandas
+numpy
+scikit-learn
+streamlit
+joblib
+xlrd>=2.0.1
