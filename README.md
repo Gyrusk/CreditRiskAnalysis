@@ -1,49 +1,55 @@
-# Loan Default Risk Predictor - Execution Guide
+<div align="center">
 
-## Project Overview
-This system predicts the likelihood of loan default for consumer credit applicants. It uses a **Random Forest Classifier** trained on the *Default of Credit Card Clients* dataset.
+# 🛡️ Loan Default Risk Predictor
 
-## Setup Instructions
+### Know your credit risk before the bank does.
 
-### 1. Prerequisites
-- python 3.8+
-- pip
+A Streamlit app that estimates the probability of loan default with a **Random Forest** trained on the *Default of Credit Card Clients* dataset. It explains the drivers behind each score and backs the model with hard financial-safety rules.
 
-### 2. Installation
-Run the following command to install dependencies:
+![Python](https://img.shields.io/badge/Python-3.8+-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
+
+</div>
+
+---
+
+## ✨ What you get
+
+- **Risk category:** Low, Medium or High, with the raw default probability
+- **Top risk factors:** the indicators driving your score, such as a high debt-to-income ratio
+- **Recommendations:** practical next steps based on your profile
+- **Financial ratios:** debt-to-income and credit utilisation at a glance
+- **Rule overrides:** even if the model says low risk, hard limits (for example DTI over 60%) raise the alarm
+
+## 🧠 How it works
+
+```
+Credit dataset ─► DataPreprocessor ─► RandomForest (model_trainer) ─► risk_model.joblib
+                         │                                                  │
+              synthesises Income & EMI              risk_engine: ML probability + rule overrides
+```
+
+The original dataset has no income or EMI columns, so `data_processor.py` synthesises them from credit limit and bill amounts to demonstrate the feature engineering.
+
+## 🚀 Run it
+
 ```bash
 pip install -r requirements.txt
+python train.py            # trains and saves model/risk_model.joblib
+streamlit run app.py       # opens http://localhost:8501
 ```
 
-### 3. Data Setup
-Ensure `default of credit card clients.xls` is in the root directory.
+Enter your monthly income, expenses, EMIs, credit limit, outstanding balance and recent payment delays, then press **Analyze Risk**.
 
-### 4. Training the Model
-To retrain the model (or if running for the first time):
-```bash
-python train.py
+## 📁 Structure
+
 ```
-This will:
-- Load and synthesize missing features (Income, EMI).
-- Train the Random Forest.
-- Save the model to `model/risk_model.joblib`.
-
-### 5. Running the Application
-Launch the web interface:
-```bash
-streamlit run app.py
+app.py                 Streamlit interface
+train.py               Training entry point
+src/data_processor.py  Cleaning, feature synthesis and scaling
+src/model_trainer.py   Random Forest training
+src/risk_engine.py     Scoring, risk factors, rules and recommendations
 ```
-The app will open in your browser at `http://localhost:8501`.
 
-## Usage Guide
-1.  **Enter Financial Details**: Input monthly income, existing EMIs, and credit card usage on the left sidebar.
-2.  **Repayment History**: Indicate if you had any payment delays in the last 6 months (0 = no delay).
-3.  **Analyze**: Click "Analyze Risk".
-4.  **Interpret Results**:
-    -   **Risk Category**: Low, Medium, or High.
-    -   **Probability**: The raw likelihood of default.
-    -   **Top Factors**: The specific financial indicators driving the risk (e.g., High DTI).
-
-## System Design Notes
--   **Missing Data Handling**: The original dataset lacked 'Income' and 'EMI'. These were synthesized using statistical assumptions based on Credit Limit and Bill Amount to demonstrate the feature engineering logic requested.
--   **Rule Overrides**: Even if the ML model predicts low risk, hard rules (e.g., DTI > 60%) will trigger warnings/high risk to ensure financial safety.
+<sub>Dataset: *Default of Credit Card Clients* (UCI Machine Learning Repository).</sub>
